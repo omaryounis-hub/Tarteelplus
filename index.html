@@ -8661,6 +8661,14 @@ html.btn-right #xl-next{order:2}
 </style>
 <style>#view-extra #xl-run{width:100%!important;max-width:none!important;margin:0!important;align-self:stretch}#view-extra #xl-run{box-sizing:border-box}#view-extra #xl-setup .xl-types{max-height:none}</style>
 <style>#view-extra #xl-setup{box-sizing:border-box;width:100%!important;max-width:none!important;margin:0!important;align-self:stretch}#view-extra #xl-run{box-sizing:border-box}#view-extra #xl-setup .xl-types{max-height:none}</style>
+<style>
+/* selected state must also win in dark mode */
+html body #view-extra .xl-chip[aria-pressed="true"],html.dark body #view-extra .xl-chip[aria-pressed="true"]{background:#0f766e!important;border-color:#5eead4!important;color:#fff!important}
+#view-extra #xl-setup .xl-types{flex:0 0 auto;grid-auto-rows:4.2em;max-height:none}
+#view-extra #xl-setup > .xl-grow{flex:0 0 auto;min-height:0}
+#xl-card .xl-money{flex:0 0 auto;margin-inline-start:auto;width:7.5em;max-width:40%;height:4em;object-fit:contain;border-radius:.35em}
+</style>
+<style>#xl-card .xl-figure > .xl-shot > img{object-fit:contain!important;object-position:50% 50%!important}</style>
 <script id="extra-learning-js">
 /* Extra Learning: flashcards only. Own settings (localStorage "atlas_extra_v2").
    Never reads or writes progress, mastery, review lists, streak or statistics. */
@@ -9328,6 +9336,8 @@ TV|Pulaka|Toaripi Lauti|أول رئيس وزراء
     }
     b.appendChild(shot); return b;
   }
+  var DEMONYM = {};
+  "SA:سعودي,AE:إماراتي,KW:كويتي,QA:قطري,BH:بحريني,OM:عُماني,YE:يمني,IQ:عراقي,JO:أردني,SY:سوري,LB:لبناني,PS:فلسطيني,EG:مصري,LY:ليبي,TN:تونسي,DZ:جزائري,MA:مغربي,MR:موريتاني,SD:سوداني,SO:صومالي,DJ:جيبوتي,KM:قمري,TR:تركي,IR:إيراني,CY:قبرصي,GE:جورجي,AM:أرمني,AZ:أذربيجاني,KZ:كازاخي,UZ:أوزبكي,TM:تركماني,KG:قرغيزي,TJ:طاجيكي,AF:أفغاني,PK:باكستاني,IN:هندي,BD:بنغلاديشي,LK:سريلانكي,MV:مالديفي,NP:نيبالي,BT:بوتاني,CN:صيني,JP:ياباني,KR:كوري جنوبي,KP:كوري شمالي,MN:منغولي,MM:ميانماري,TH:تايلاندي,VN:فيتنامي,LA:لاوسي,KH:كمبودي,MY:ماليزي,SG:سنغافوري,ID:إندونيسي,PH:فلبيني,BN:بروناوي,TL:تيموري,SS:جنوب سوداني,ER:إريتري,ET:إثيوبي,KE:كيني,UG:أوغندي,TZ:تنزاني,RW:رواندي,BI:بوروندي,NG:نيجيري,GH:غاني,CI:إيفواري,SN:سنغالي,ML:مالي,BF:بوركيني,NE:نيجري,BJ:بنيني,TG:توغولي,GM:غامبي,GN:غيني,GW:غيني بيساوي,SL:سيراليوني,LR:ليبيري,CV:من الرأس الأخضر,CD:كونغولي,CG:كونغولي,CM:كاميروني,CF:من أفريقيا الوسطى,TD:تشادي,GA:غابوني,GQ:غيني استوائي,ST:ساوتومي,AO:أنغولي,ZM:زامبي,MW:ملاوي,MZ:موزمبيقي,ZW:زيمبابوي,BW:بوتسواني,NA:ناميبي,ZA:جنوب أفريقي,LS:ليسوتوي,SZ:إسواتيني,MG:مدغشقري,MU:موريشيوسي,SC:سيشلي,GB:بريطاني,FR:فرنسي,DE:ألماني,IT:إيطالي,ES:إسباني,PT:برتغالي,NL:هولندي,BE:بلجيكي,CH:سويسري,AT:نمساوي,SE:سويدي,NO:نرويجي,DK:دنماركي,FI:فنلندي,IS:آيسلندي,IE:إيرلندي,LU:لوكسمبورغي,GR:يوناني,PL:بولندي,CZ:تشيكي,SK:سلوفاكي,HU:مجري,RO:روماني,BG:بلغاري,RU:روسي,UA:أوكراني,BY:بيلاروسي,EE:إستوني,LV:لاتفي,LT:ليتواني,MD:مولدوفي,HR:كرواتي,RS:صربي,BA:بوسني,ME:من الجبل الأسود,MK:مقدوني,AL:ألباني,SI:سلوفيني,MT:مالطي,AD:أندوري,MC:موناكي,SM:سان ماريني,LI:ليختنشتايني,VA:فاتيكاني,US:أمريكي,CA:كندي,MX:مكسيكي,GT:غواتيمالي,BZ:بليزي,HN:هندوراسي,SV:سلفادوري,NI:نيكاراغوي,CR:كوستاريكي,PA:بنمي,CU:كوبي,JM:جامايكي,HT:هايتي,DO:دومينيكاني,BS:باهامي,BB:باربادوسي,TT:ترينيدادي,AG:أنتيغوي,DM:دومينيكي,GD:غرينادي,KN:كيتيسي,LC:لوسي,VC:فنسنتي,BR:برازيلي,AR:أرجنتيني,CL:تشيلي,CO:كولومبي,PE:بيروفي,VE:فنزويلي,EC:إكوادوري,BO:بوليفي,PY:باراغوياني,UY:أوروغوياني,GY:غوياني,SR:سورينامي,AU:أسترالي,NZ:نيوزيلندي,PG:بابواني,FJ:فيجي,SB:من جزر سليمان,VU:فانواتي,WS:ساموي,TO:تونغي,KI:كيريباتي,MH:مارشالي,FM:ميكرونيزي,PW:بالاوي,NR:ناوروي,TV:توفالي".split(",").forEach(function (p) { p = p.split(":"); DEMONYM[p[0]] = p[1]; });
   function factTiles(c, x) {
     var f = F[c.id], i = EN ? 1 : 0, sep = T("، ", ", "), grid = el("div", "xl-facts");
     function add(k, label, value, ltr, code) {
@@ -9341,16 +9351,27 @@ TV|Pulaka|Toaripi Lauti|أول رئيس وزراء
     }
     var pop = +x.pop.replace(/,/g, "");
     var popText = pop >= 1000 ? (pop / 1000).toFixed(2) + T(" مليار", " billion") : pop >= 1 ? x.pop + T(" مليون", " million") : Math.round(pop * 1000) + T(" ألف", " thousand");
-    if (c.id === "PS" && !EN) popText += " فلسطيني";
+    if (!EN && DEMONYM[c.id]) popText += " " + DEMONYM[c.id];
     add("capital", T("العاصمة", "Capital"), c.capital);
     add("area", T("المساحة", "Area"), x.area + T(" كم²", " km²"));
     add("lang", T("اللغة الرسمية", "Official language"), f.lang.map(function (k) { return LG[k][i]; }).join(sep));
     add("currency", T("العملة", "Currency"), f.cur.map(function (k) { return CUR[k][i]; }).join(" · "), false, f.cur.join(" / "));
+    if (has("currency")) currencyPic(grid.lastChild, CUR[f.cur[0]][1]);
     add("pop", T("عدد السكان (تقريباً)", "Population (approx.)"), popText);
     add("tz", T("فرق التوقيت", "Time zone"), "UTC" + x.tz.replace("/", " / "), true);
     add("dial", T("رمز الاتصال", "Calling code"), "+" + f.dial, true);
     add("tld", T("نطاق الإنترنت", "Internet domain"), "." + (c.id === "GB" ? "uk" : c.iso2), true);
     return grid.children.length ? grid : null;
+  }
+  /* banknote / coin picture: the currency's article first, then Wikimedia Commons */
+  function currencyPic(tile, name) {
+    var img = el("img", "xl-money"); img.alt = name; img.style.display = "none";
+    img.onload = function () { img.style.display = ""; tile.classList.add("has-money"); fit(); };
+    tile.appendChild(img);
+    dishUrl(name).then(function (u) {
+      if (u) return u;
+      return api("commons.wikimedia.org", "generator=search&gsrnamespace=6&gsrlimit=3&prop=imageinfo&iiprop=url&iiurlwidth=400&gsrsearch=" + encodeURIComponent(name + " banknote filetype:bitmap")).then(function (p) { return p[0] && p[0].imageinfo ? p[0].imageinfo[0].thumburl : ""; });
+    }).then(function (u) { if (u) img.src = u; });
   }
   function similarBox(c) {
     var ids = {}, list = [];
@@ -9631,7 +9652,7 @@ TV|كسبت ملايين من بيع نطاق الإنترنت «.tv»`.split("\
     if (!EN) {
       w.appendChild(el("small", "", p.about));
       var bio = el("small", "xl-bio"); w.appendChild(bio);
-      article(x.figure).then(function (t) { bio.textContent = clip(intro(t), 420); });
+      article(x.figure).then(function (t) { bio.textContent = clip(intro(t), 180); });
     }
     var a = el("a", "xl-more", T("اقرأ أكثر ↗", "Read more ↗")); a.target = "_blank"; a.rel = "noopener";
     a.href = "https://en.wikipedia.org/wiki/" + encodeURIComponent(p.who.replace(/ /g, "_"));
@@ -9645,9 +9666,9 @@ TV|كسبت ملايين من بيع نطاق الإنترنت «.tv»`.split("\
     if (!EN) {
       var name = c.id === "PS" ? "فلسطين" : c.name, main = article(name);
       var named = main.then(function (t) { return section(t, /تسمية|أصل الاسم|^الاسم|اشتقاق/); });
-      text.appendChild(story("c-name", "🔤 أصل الاسم", x.origin, named, 900));
-      text.appendChild(story("c-hist", "📜 التاريخ", x.history, Promise.all([article("تاريخ " + name), main]).then(function (r) { return intro(r[0]).length > 200 ? intro(r[0]) : section(r[1], /تاريخ/); }), 1600));
-      text.appendChild(story("c-cul", "🎭 الثقافة", "", Promise.all([article("ثقافة " + name), main]).then(function (r) { return intro(r[0]).length > 200 ? intro(r[0]) : section(r[1], /ثقافة/); }), 1200));
+      text.appendChild(story("c-name", "🔤 أصل الاسم", x.origin, named, 350));
+      text.appendChild(story("c-hist", "📜 التاريخ", x.history, Promise.all([article("تاريخ " + name), main]).then(function (r) { return intro(r[0]).length > 200 ? intro(r[0]) : section(r[1], /تاريخ/); }), 500));
+      text.appendChild(story("c-cul", "🎭 الثقافة", "", Promise.all([article("ثقافة " + name), main]).then(function (r) { return intro(r[0]).length > 200 ? intro(r[0]) : section(r[1], /ثقافة/); }), 350));
       add("c-day", "🎉 اليوم الوطني", x.day); add("c-gov", "🏛️ نظام الحكم", x.gov);
       var fun = funBox(c, x); if (fun) text.appendChild(fun);
     }
