@@ -8638,6 +8638,29 @@ html.btn-right #xl-next{order:2}
 @media (orientation:landscape){ #view-extra .xl-types{grid-template-columns:repeat(5,minmax(0,1fr))} }
 </style>
 <style>#xl-card .xl-figure > .xl-shot > img{object-position:50% 25%}</style>
+<style>
+#xl-card .xl-funfact ul{margin:0;padding-inline-start:1.1em;list-style:disc;text-align:start;font-size:.76em;font-weight:700;line-height:1.55}
+#xl-card .xl-culture{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:.5em;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#xl-card .xl-pics{flex:0 0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em}
+#xl-card .xl-culture .xl-pics .xl-media{flex-direction:column;overflow:visible}
+#xl-card .xl-culture .xl-pics .xl-shot{flex:0 0 13em}
+#xl-card .xl-texts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em;align-content:start}
+#xl-card .xl-culture .xl-box{min-height:auto;overflow:visible;flex-shrink:0}
+#xl-card .xl-story,#xl-card .xl-texts .xl-funfact{grid-column:1/-1}
+#xl-card .xl-culture .xl-story{text-align:start;padding:.7em .9em}
+#xl-card .xl-culture .xl-story p{white-space:pre-line;margin:.2em 0}
+#xl-card .xl-culture .xl-long{font-weight:600;font-size:.86em;line-height:1.85}
+#xl-card .xl-texts > .xl-box{grid-area:auto}
+#xl-card .xl-texts > .xl-story,#xl-card .xl-texts > .xl-funfact{grid-column:1/-1}
+#xl-card.xl-card-box .xl-culture .xl-pics .xl-media > .xl-shot{flex:0 0 13em;min-height:13em}
+#xl-card .xl-src,#xl-card .xl-bio{font-size:.62em;color:#64748b}
+#xl-card .xl-culture .xl-bio{font-size:.72em;line-height:1.7}
+#xl-card.lay-l .xl-body > .xl-culture{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);grid-template-rows:minmax(0,1fr);grid-template-areas:none;overflow:hidden}
+#xl-card.lay-l .xl-pics,#xl-card.lay-l .xl-texts{display:flex;flex-direction:column;min-height:0;overflow-y:auto}
+#xl-card.lay-l .xl-texts{display:grid;grid-auto-rows:max-content}
+</style>
+<style>#view-extra #xl-run{width:100%!important;max-width:none!important;margin:0!important;align-self:stretch}#view-extra #xl-run{box-sizing:border-box}#view-extra #xl-setup .xl-types{max-height:none}</style>
+<style>#view-extra #xl-setup{box-sizing:border-box;width:100%!important;max-width:none!important;margin:0!important;align-self:stretch}#view-extra #xl-run{box-sizing:border-box}#view-extra #xl-setup .xl-types{max-height:none}</style>
 <script id="extra-learning-js">
 /* Extra Learning: flashcards only. Own settings (localStorage "atlas_extra_v2").
    Never reads or writes progress, mastery, review lists, streak or statistics. */
@@ -9105,7 +9128,16 @@ TV|Pulaka|Toaripi Lauti|أول رئيس وزراء
       return found;
     }).catch(function () { return ""; });
   }
-  /* pictures of people are only the ones the user adds; kept on this device (IndexedDB) */
+  /* exact article first, then a Wikipedia search, then Wikimedia Commons */
+  function dishPhoto(title) {
+    var name = title.replace(/ *\(.*\)$/, "");
+    var thumb = function (p) { for (var i = 0; i < p.length; i++) { if (p[i].thumbnail) return p[i].thumbnail.source; var f = p[i].imageinfo; if (f && f[0].thumburl) return f[0].thumburl; } return ""; };
+    var find = function (host, q) { return fetch("https://" + host + "/w/api.php?action=query&format=json&formatversion=2&origin=*&" + q).then(function (r) { return r.json(); }).then(function (j) { return thumb(((j.query && j.query.pages) || []).sort(function (a, b) { return a.index - b.index; })); }).catch(function () { return ""; }); };
+    return dishUrl(title).then(function (u) { return u || (name !== title ? dishUrl(name) : ""); })
+      .then(function (u) { return u || find("en.wikipedia.org", "generator=search&gsrlimit=3&prop=pageimages&piprop=thumbnail&pithumbsize=600&gsrsearch=" + encodeURIComponent(name + " food")); })
+      .then(function (u) { return u || find("commons.wikimedia.org", "generator=search&gsrnamespace=6&gsrlimit=3&prop=imageinfo&iiprop=url&iiurlwidth=600&gsrsearch=" + encodeURIComponent(name + " filetype:bitmap")); });
+  }
+  /* pictures of people: Wikipedia by default, the user's own photo wins; kept on this device (IndexedDB) */
   function photoStore(mode, run_) {
     return new Promise(function (done) {
       try {
@@ -9181,7 +9213,7 @@ TV|Pulaka|Toaripi Lauti|أول رئيس وزراء
     if (!t) return;
     var over = function () {
       if (t.scrollHeight > t.clientHeight + 1) return true;
-      return [].some.call(t.querySelectorAll(".xl-body,.xl-facts,.xl-culture,.xl-side,.xl-box:not(.xl-mapbox),.xl-types .xl-chip"), function (e) { return e.scrollHeight > e.clientHeight + 2; });
+      return [].some.call(t.querySelectorAll(".xl-body,.xl-facts,.xl-culture,.xl-side,.xl-box:not(.xl-mapbox),.xl-types .xl-chip"), function (e) { return !e.closest(".xl-culture") && e.scrollHeight > e.clientHeight + 2; });
     };
     var size = 16; t.style.fontSize = size + "px";
     while (size > 9 && over()) { size -= .5; t.style.fontSize = size + "px"; }
@@ -9334,13 +9366,249 @@ TV|Pulaka|Toaripi Lauti|أول رئيس وزراء
     });
     b.appendChild(g); return b;
   }
-  function funBox(x) { if (EN) return null; var b = box("xl-funfact", "✨ معلومة حلوة"); b.appendChild(el("p", "", x.fact)); return b; }
+  /* ---------- live text & photos from Wikipedia / Commons ---------- */
+  var wikiMem = {};
+  function api(host, q) {
+    var u = "https://" + host + "/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&" + q;
+    if (!wikiMem[u]) wikiMem[u] = fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+      return ((j.query && j.query.pages) || []).sort(function (a, b) { return (a.index || 0) - (b.index || 0); });
+    }).catch(function () { delete wikiMem[u]; return []; });
+    return wikiMem[u];
+  }
+  function article(title) { return api("ar.wikipedia.org", "prop=extracts&explaintext=1&exsectionformat=wiki&titles=" + encodeURIComponent(title)).then(function (p) { return (p[0] && p[0].extract) || ""; }); }
+  function clip(t, max) {
+    t = (t || "").replace(/\(\s*[،؛]*\s*\)/g, "").replace(/\n{2,}/g, "\n").trim();
+    if (t.length <= max) return t;
+    var cut = t.slice(0, max), end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf(".\n"));
+    return end > max * .5 ? cut.slice(0, end + 1) : cut.slice(0, cut.lastIndexOf(" ")) + "…";
+  }
+  function intro(t) { return t.split(/\n=+ /)[0]; }
+  function section(t, re) {
+    var parts = t.split(/\n(?==+ )/);
+    for (var i = 0; i < parts.length; i++) {
+      var m = parts[i].match(/^(=+) *(.*?) *=+\n?/); if (!m || !re.test(m[2])) continue;
+      var out = parts[i].slice(m[0].length);
+      for (var j = i + 1; j < parts.length && parts[j].match(/^=+/)[0].length > m[1].length; j++) out += "\n" + parts[j].replace(/^=+.*\n?/, "");
+      if (out.trim().length > 60) return out;
+    }
+    return "";
+  }
+  /* a box that shows `first` at once, then adds the longer text when it arrives */
+  function story(cls, title, first, promise, max) {
+    var b = box("xl-story " + cls, title); if (first) b.appendChild(el("p", "xl-lede", first));
+    var p = el("p", "xl-long", "⏳ جارٍ تحميل الشرح…"); b.appendChild(p);
+    promise.then(function (t) {
+      t = clip(t, max);
+      if (!t) { if (first) p.remove(); else p.textContent = "تعذّر جلب الشرح (تأكد من الإنترنت)."; return; }
+      p.textContent = t; b.appendChild(el("span", "xl-src", "المصدر: ويكيبيديا"));
+    });
+    return b;
+  }
+  var WOW = {};
+  `SA|من أكبر دول العالم التي لا يجري فيها أي نهر دائم
+AE|شرطة دبي تستعمل سيارات خارقة مثل اللامبورغيني بدورياتها
+KW|لا يوجد فيها نهر دائم ولا بحيرة طبيعية
+QA|أعلى نقطة فيها بالكاد تتجاوز 100 متر
+BH|فيها ينابيع ماء حلو تحت البحر، وكان الغواصون يتزودون منها
+OM|داخل الإمارات أرض عُمانية (مدحا)، وداخلها أرض إماراتية (النحوة)
+YE|في سقطرى شجرة تنزف صمغاً أحمر اسمه «دم الأخوين»
+IQ|من أقدم وصفات الطبخ المكتوبة في العالم ألواح طينية من بلاد الرافدين
+JO|شاطئ البحر الميت أخفض مكان على اليابسة، وتطفو فيه بلا سباحة
+SY|في أوغاريت وُجدت أبجدية من أقدم أبجديات العالم
+LB|بلد عربي لا توجد فيه صحراء
+PS|أريحا من أقدم المدن المأهولة على وجه الأرض
+EG|كليوباترا أقرب زمنياً إلى الهبوط على القمر منها إلى بناء الهرم الأكبر
+SD|فيها أهرامات أكثر من مصر
+LY|رقمها القياسي للحرارة (58°) أُلغي بعد 90 سنة لأنه قياس خاطئ
+TN|كوكب «تاتوين» في أفلام حرب النجوم مأخوذ من اسم مدينة تطاوين
+DZ|أكبر دولة في أفريقيا، وأكثر من 80% منها صحراء
+MA|الماعز فيها يتسلق شجر الأرغان ويقف على أغصانه
+MR|فيها «عين الصحراء»: دوائر صخرية ضخمة تُرى من الفضاء
+SO|صاحبة أطول ساحل بين دول البر الأفريقي
+DJ|بحيرة عسل فيها أخفض نقطة بأفريقيا، وملوحتها أضعاف ملوحة البحر
+KM|في مياهها تعيش سمكة «السيلكانت» التي ظنها العلماء منقرضة منذ ملايين السنين
+TR|إسطنبول مدينة واقعة في قارتين
+IR|صنع القدماء فيها «ثلاجات» طينية تحفظ الثلج في حرّ الصحراء
+JP|عدد جزرها أكثر من 14 ألف جزيرة
+CN|رغم مساحتها الهائلة، تعتمد توقيتاً رسمياً واحداً
+IN|لعبة الشطرنج تعود أصولها إليها
+ID|فيها تنين كومودو، أكبر سحلية على الأرض
+MN|عدد الخيول فيها أكبر من عدد البشر
+BT|دستورها يُلزم بإبقاء 60% على الأقل من أرضها غابات
+NP|علمها الوطني الوحيد غير المستطيل ولا المربع
+PH|تتكون من أكثر من 7000 جزيرة
+TH|الدولة الوحيدة بجنوب شرق آسيا التي لم يستعمرها الأوروبيون
+MY|فيها زهرة «رافلسيا» العملاقة ورائحتها كاللحم المتعفن
+SG|بيع العلكة فيها ممنوع إلا لأغراض علاجية
+KR|حتى 2023 كان المولود يُعتبر عمره سنة يوم ولادته حسب العرف
+BD|نمور غابة سونداربانس تسبح بين الجزر
+LK|أول دولة في العالم ترأست حكومتها امرأة (1960)
+MV|أعلى نقطة طبيعية فيها نحو مترين ونصف فقط
+KZ|يُعتقد أن جبالها هي الموطن الأصلي للتفاح
+UZ|حبيسة مرتين: كل جيرانها أيضاً بلا بحر
+GB|فيها أقصر رحلة طيران منتظمة بالعالم، ومدتها نحو دقيقتين
+FR|مع أقاليمها البعيدة لديها أكبر عدد مناطق زمنية بالعالم
+DE|فيها أكثر من ألف نوع من النقانق
+IT|داخل حدودها دولتان مستقلتان: سان مارينو والفاتيكان
+ES|نشيدها الوطني بلا كلمات
+PT|فيها أقدم مكتبة لبيع الكتب ما زالت تعمل (منذ 1732)
+NL|عدد الدراجات فيها أكبر من عدد السكان
+BE|بقيت 541 يوماً بلا حكومة منتخبة (2010–2011)
+CH|يمنع القانون تربية خنزير غينيا وحيداً لأنه يشعر بالوحدة
+SE|تستورد النفايات من دول أخرى لتولّد منها الطاقة
+NO|فيها أطول نفق طرق بالعالم، طوله 24.5 كم
+FI|فيها نحو 3 ملايين ساونا لخمسة ملايين ونصف إنسان
+IS|دليل الهاتف فيها مرتب بالاسم الأول لا باسم العائلة
+DK|مخترعو «الليغو» منها، واسمها يعني «العب جيداً»
+IE|لا توجد فيها أفاعٍ برية
+GR|كلمات نشيدها الوطني من قصيدة فيها 158 مقطعاً
+AT|فيها أقدم حديقة حيوان ما زالت تعمل (فيينا 1752)
+PL|جندَ جيشها بالحرب العالمية الثانية دباً اسمه فويتك وأعطاه رتبة
+RU|تمتد عبر 11 منطقة زمنية
+VA|فيها صراف آلي يعرض التعليمات باللغة اللاتينية
+US|ولاية ألاسكا هي أقصى شمالها وغربها وشرقها معاً
+CA|صاحبة أطول ساحل في العالم
+MX|أكبر هرم بالعالم حجماً فيها (تشولولا) ويبدو كأنه تلة
+CU|فيها أصغر طائر بالعالم، بحجم النحلة تقريباً
+BR|فيها «جزيرة الأفاعي» الممنوع على الناس دخولها
+CL|بعض مناطق صحراء أتاكاما تمر سنوات بلا مطر
+CO|فيها نهر «كانيو كريستاليس» الذي يتلون بألوان قوس قزح
+PE|فيها أكثر من 3000 صنف من البطاطا
+BO|لا بحر لها ومع ذلك عندها قوات بحرية
+EC|قمة جبل تشيمبورازو أبعد نقطة عن مركز الأرض، لا قمة إيفرست
+PY|علمها يختلف شكل وجهه عن ظهره
+VE|عند بحيرة ماراكايبو يضرب البرق معظم ليالي السنة
+UY|عدد الأبقار فيها نحو ثلاثة أضعاف عدد البشر
+CR|ألغت جيشها عام 1948
+AU|عدد الكناغر فيها أكبر من عدد البشر
+NZ|فيها تلة اسمها من 85 حرفاً
+PG|يتكلم أهلها أكثر من 800 لغة
+KI|الدولة الوحيدة الممتدة في نصفي الأرض الأربعة كلها
+NR|غيّرت اسمها رسمياً عام 2026 إلى «ناويرو»، وليس لها عاصمة رسمية
+ZA|لها ثلاث عواصم
+ET|تقويمها فيه 13 شهراً
+NG|عند شعب اليوروبا فيها من أعلى معدلات ولادة التوائم بالعالم
+GH|يُدفن بعض الناس بتوابيت على شكل سمكة أو سيارة أو طائرة
+RW|أكياس البلاستيك فيها ممنوعة وقد تُصادر بالمطار
+MG|نحو 90% من حيواناتها البرية لا توجد في أي مكان آخر
+LS|الدولة الوحيدة التي تقع كلها فوق ارتفاع 1000 متر
+NA|فيها كثبان رملية تنزل مباشرة في المحيط
+BW|فيها دلتا نهر تنتهي في الصحراء لا في البحر
+SS|فيها من أكبر المستنقعات بالعالم (السُّد)
+ER|الناس لا يحملون اسم عائلة، بل اسم الأب ثم الجد
+KE|ملايين الحيوانات تعبر نهر مارا فيها وسط التماسيح بالهجرة الكبرى
+UG|يمر خط الاستواء فيها، ويعيش فيها نحو نصف غوريلا الجبال
+TZ|بحيرة نطرون فيها قلوية لدرجة أنها تحنّط الحيوانات النافقة
+BI|فيها فرقة طبول يقرع أفرادها وهم يحملون الطبول على رؤوسهم
+CI|فيها كنيسة في ياموسوكرو من أكبر كنائس العالم
+SN|فيها بحيرة وردية اللون (ريتبا)
+ML|أهل جينيه يعيدون تطيين مسجدها الكبير كل سنة في مهرجان
+BF|اسمها يعني «أرض الناس النزهاء»
+NE|كانت فيها «شجرة تينيري» الوحيدة وسط الصحراء، فصدمها سائق
+BJ|مهد ديانة الفودو، ولها عيد رسمي
+TG|فيها سوق في لومي تُباع فيه لوازم الطب الشعبي الغريبة
+GM|شكلها شريط ضيق يتبع مجرى نهر واحد
+GN|من مرتفعاتها ينبع نهر النيجر
+GW|في جزر بيجاغوس أفراس نهر تسبح في ماء البحر
+SL|عاصمتها «المدينة الحرة» أسسها عبيد محررون
+LR|علمها يشبه العلم الأمريكي بنجمة واحدة
+CV|صدّرت مغنية «المورنا» سيزاريا إيفورا التي غنّت حافية
+CD|نهر الكونغو فيها من أعمق أنهار العالم، ويتجاوز عمقه 200 متر
+CG|عاصمتها تقابل عاصمة الكونغو الديمقراطية على ضفتي نهر
+CM|بحيرة نيوس فيها أطلقت غازاً قتل نحو 1700 شخص في ليلة (1986)
+CF|فيها أحجار بوار المنصوبة منذ آلاف السنين
+TD|بحيرة تشاد فيها فقدت معظم مساحتها منذ الستينيات
+GA|يمكن أن ترى فيها أفراس النهر تسبح في أمواج المحيط
+GQ|نقلت عاصمتها مطلع 2026 من جزيرة إلى مدينة جديدة وسط الغابة (ثيوداد دي لا باز)
+ST|خط الاستواء يمر بجزيرة صغيرة فيها
+AO|فيها ظباء «السمور العملاق» التي ظُن أنها انقرضت بالحرب
+ZM|يمكن السباحة في «حوض الشيطان» على حافة شلالات فيكتوريا
+MW|بحيرتها فيها أنواع أسماك أكثر من أي بحيرة أخرى
+MZ|على علمها بندقية كلاشنكوف
+ZW|اعتمدت عدة عملات أجنبية معاً بعد تضخم خيالي
+SZ|غيّر ملكها اسمها من «سوازيلاند» عام 2018
+MU|كانت الموطن الوحيد لطائر الدودو المنقرض
+SC|تنمو فيها أكبر بذرة في العالم (جوز البحر)
+GT|كانت العلكة الطبيعية من صمغ أشجارها
+BZ|فيها «الثقب الأزرق» العظيم وسط البحر
+HN|تشتهر بلدة يورو بظاهرة «مطر السمك»
+SV|أول دولة تعتمد البيتكوين عملة قانونية (2021)، ثم تراجعت جزئياً عام 2025
+NI|يتزلج السياح على رماد بركان فيها
+PA|ترى فيها الشمس تشرق من المحيط الهادئ
+JM|أول منتخب تزلج جماعي منها شارك بالأولمبياد الشتوي 1988
+HT|أول جمهورية يقودها السود، قامت بعد ثورة عبيد
+DO|فيها بحيرة إنريكيلو تحت مستوى البحر وتعيش فيها التماسيح
+BS|فيها خنازير تسبح في البحر
+BB|أصل فاكهة الجريب فروت منها على الأرجح
+TT|آلة «الطبل الفولاذي» اختُرعت فيها من براميل النفط
+AG|يقال إن فيها 365 شاطئاً، واحد لكل يوم
+DM|فيها بحيرة تغلي من حرارة البركان
+GD|تظهر جوزة الطيب على علمها
+KN|أصغر دولة في الأمريكتين مساحةً وسكاناً
+LC|من الدول القليلة جداً المسماة على اسم امرأة
+VC|صُوّرت فيها مشاهد من «قراصنة الكاريبي»
+AR|فيها «كهف الأيدي» برسوم أكفّ عمرها آلاف السنين
+GY|فيها شلال كايتور، ارتفاعه أضعاف شلالات نياغارا
+SR|فيها كنيس ومسجد متجاوران في العاصمة
+CY|عاصمتها ما زالت مقسومة بخط فاصل
+GE|وُجدت فيها آثار صناعة نبيذ عمرها 8000 سنة
+AM|الشطرنج مادة إلزامية بمدارسها
+AZ|فيها جبل يشتعل بالنار من غاز الأرض منذ سنين طويلة
+TM|فيها حفرة غاز تشتعل منذ عقود تسمى «باب الجحيم»، ونارها اليوم تخبو
+KG|فيها بحيرة إيسيك كول التي لا تتجمد رغم البرد والارتفاع
+TJ|أكثر من 90% من أرضها جبال
+AF|لعبة «بزكشي» الوطنية فرسان يتنافسون على جثة ماعز
+PK|أغلب كرات القدم المخيطة يدوياً تُصنع في سيالكوت
+KP|تستعمل تقويماً خاصاً يبدأ بسنة ميلاد مؤسسها
+MM|يدهن الناس وجوههم بمعجون خشبي اسمه «ثاناكا»
+VN|فيها أكبر كهف معروف، وله غابة وغيوم داخله
+LA|من أكثر دول العالم تعرضاً للقصف نسبةً لعدد السكان
+KH|نهر تونلي ساب فيها يعكس اتجاه جريانه مرتين بالسنة
+BN|سلطانها يسكن قصراً فيه أكثر من 1700 غرفة
+TL|تقول أسطورتها إن الجزيرة كانت تمساحاً تحول إلى أرض
+LU|المواصلات العامة فيها مجانية
+CZ|كلمة «روبوت» خرجت من مسرحية لكاتب منها
+SK|عاصمتها تحاذي دولتين: النمسا والمجر
+HU|مكعب روبيك اختراع أحد أبنائها
+RO|فيها قصر البرلمان، من أثقل المباني في العالم
+BG|هز الرأس فيها قد يعني العكس: الإيماء «لا»
+UA|فيها محطة مترو «أرسينالنا» من أعمق المحطات بالعالم
+BY|غاباتها تؤوي البيسون الأوروبي
+EE|يمكنك التصويت فيها عبر الإنترنت
+LV|تقول إنها صاحبة أول شجرة عيد ميلاد مزيّنة (1510)
+LT|فيها حي أعلن نفسه «جمهورية أوزوبيس» بدستور يذكر حقوق القطط
+MD|فيها قبو نبيذ طوله عشرات الكيلومترات تسير فيه السيارات
+HR|ربطة العنق أصلها من جنود كرواتيين
+RS|كلمة «فامباير» دخلت لغات العالم من لغتها
+BA|في سراييفو سار أحد أوائل خطوط الترام الكهربائي بأوروبا
+ME|اسمها يعني «الجبل الأسود»
+MK|بحيرة أوهريد فيها من أقدم بحيرات أوروبا
+AL|هز الرأس فيها قد يعني «نعم» أو «لا» عكس المألوف
+SI|فيها كرمة عنب عمرها أكثر من 400 سنة وما زالت تثمر
+MT|لا يوجد فيها أنهار دائمة، ومعابدها أقدم من الأهرامات
+AD|يرأسها أميران: أسقف إسباني ورئيس فرنسا
+MC|أصغر مساحةً من حديقة سنترال بارك
+SM|تقول إنها أقدم جمهورية قائمة (منذ 301م)
+LI|يمكن نظرياً استئجار البلد كله تقريباً لفعالية، وقد عُرض ذلك فعلاً
+FJ|فيها رياضة المشي على الحجارة الملتهبة
+SB|بعض أهلها سمر البشرة وشعرهم أشقر طبيعياً
+VU|فيها مكتب بريد تحت الماء
+WS|قفزت فوق يوم كامل عام 2011 بتغيير خط التاريخ
+TO|المملكة الوحيدة الباقية في المحيط الهادئ
+MH|جرت في جزيرة «بيكيني» فيها تجارب نووية، ومنها جاء اسم المايوه
+FM|في جزيرة ياب استُعملت أقراص حجرية ضخمة نقوداً
+PW|فيها بحيرة قناديل بحر يسبح الناس بينها
+TV|كسبت ملايين من بيع نطاق الإنترنت «.tv»`.split("\n").forEach(function (l) { var p = l.split("|"); WOW[p[0]] = p[1]; });
+  function funBox(c, x) {
+    if (EN) return null; var b = box("xl-funfact", "🤯 معلومة غريبة"), ul = el("ul");
+    (WOW[c.id] ? [WOW[c.id], x.fact] : [x.fact]).forEach(function (t) { ul.appendChild(el("li", "", t)); }); b.appendChild(ul); return b;
+  }
   function dishBox(c, x) {
     var p = PEOPLE[c.id], b = box("xl-media xl-dish"), shot = el("div", "xl-shot photo"), w = el("div", "xl-cap");
     shot.appendChild(el("span", "xl-ph", "🍽️"));
     var img = el("img"); img.alt = EN ? p.dish : x.dish; img.style.display = "none";
     img.onload = function () { img.style.display = ""; };
-    dishUrl(p.dish).then(function (u) { if (u) img.src = u; });
+    dishPhoto(p.dish).then(function (u) { if (u) img.src = u; });
     shot.appendChild(img);
     w.appendChild(el("h4", "", T("🍽️ أكلة مشهورة", "🍽️ Famous dish")));
     w.appendChild(el("p", "", EN ? p.dish.replace(/ \(.*\)$/, "") : x.dish));
@@ -9354,21 +9622,35 @@ TV|Pulaka|Toaripi Lauti|أول رئيس وزراء
     function show(data) { if (!data) return; img.src = data; img.style.display = ""; add.textContent = "✎"; add.classList.add("small"); add.setAttribute("aria-label", T("تغيير الصورة", "Change photo")); }
     pick.addEventListener("change", function () { if (pick.files[0]) setPhoto(c.id, pick.files[0], function () { show(sessionPhotos[c.id]); }); });
     shot.appendChild(el("span", "xl-ph", "👤")); shot.appendChild(img); shot.appendChild(add); shot.appendChild(pick);
-    getPhoto(c.id).then(show);
+    getPhoto(c.id).then(function (own) {
+      if (own) return show(own);
+      dishUrl(p.who).then(function (u) { if (u && !sessionPhotos[c.id]) { img.src = u; img.style.display = ""; } });
+    });
     w.appendChild(el("h4", "", T("👤 شخصية بارزة", "👤 Notable figure")));
     w.appendChild(el("p", "", EN ? p.who : x.figure));
-    if (!EN) w.appendChild(el("small", "", p.about));
+    if (!EN) {
+      w.appendChild(el("small", "", p.about));
+      var bio = el("small", "xl-bio"); w.appendChild(bio);
+      article(x.figure).then(function (t) { bio.textContent = clip(intro(t), 420); });
+    }
     var a = el("a", "xl-more", T("اقرأ أكثر ↗", "Read more ↗")); a.target = "_blank"; a.rel = "noopener";
     a.href = "https://en.wikipedia.org/wiki/" + encodeURIComponent(p.who.replace(/ /g, "_"));
     w.appendChild(a);
     b.appendChild(shot); b.appendChild(w); return b;
   }
   function cultureGrid(c, x) {
-    var g = el("div", "xl-culture");
-    function add(cls, title, text) { var b = box(cls, title); b.appendChild(el("p", "", text)); g.appendChild(b); }
-    if (!EN) add("c-hist", "📜 محطة تاريخية", x.history);
-    if (!EN) { add("c-day", "🎉 اليوم الوطني", x.day); add("c-gov", "🏛️ نظام الحكم", x.gov); }
-    g.appendChild(dishBox(c, x)); g.appendChild(figureBox(c, x));
+    var g = el("div", "xl-culture"), pics = el("div", "xl-pics"), text = el("div", "xl-texts");
+    pics.appendChild(dishBox(c, x)); pics.appendChild(figureBox(c, x)); g.appendChild(pics); g.appendChild(text);
+    function add(cls, title, t) { var b = box(cls, title); b.appendChild(el("p", "", t)); text.appendChild(b); }
+    if (!EN) {
+      var name = c.id === "PS" ? "فلسطين" : c.name, main = article(name);
+      var named = main.then(function (t) { return section(t, /تسمية|أصل الاسم|^الاسم|اشتقاق/); });
+      text.appendChild(story("c-name", "🔤 أصل الاسم", x.origin, named, 900));
+      text.appendChild(story("c-hist", "📜 التاريخ", x.history, Promise.all([article("تاريخ " + name), main]).then(function (r) { return intro(r[0]).length > 200 ? intro(r[0]) : section(r[1], /تاريخ/); }), 1600));
+      text.appendChild(story("c-cul", "🎭 الثقافة", "", Promise.all([article("ثقافة " + name), main]).then(function (r) { return intro(r[0]).length > 200 ? intro(r[0]) : section(r[1], /ثقافة/); }), 1200));
+      add("c-day", "🎉 اليوم الوطني", x.day); add("c-gov", "🏛️ نظام الحكم", x.gov);
+      var fun = funBox(c, x); if (fun) text.appendChild(fun);
+    }
     add("c-reg", T("🧭 المنطقة", "🧭 Region"), tr(c.continent) + " • " + tr(c.subregion));
     add("c-nb", T("🤝 الدول المجاورة (برّاً)", "🤝 Land neighbours"), x.borders.length ? x.borders.map(function (k) { return byId(k).name; }).join(T("، ", ", ")) : T("لا توجد حدود برية", "No land borders"));
     return g;
@@ -9513,7 +9795,7 @@ TV|Pulaka|Toaripi Lauti|أول رئيس وزراء
       var body = el("div", "xl-body"); card.appendChild(body);
       var put = function (parent, node) { if (node) parent.appendChild(node); };
       var flag = has("flag") ? flagBox(c, x) : null, lm = has("landmark") ? landmarkBox(c) : null, facts = factTiles(c, x);
-      var map = has("map") ? mapBox(c) : null, sim = has("similar") ? similarBox(c) : null, fun = has("fact") ? funBox(x) : null;
+      var map = has("map") ? mapBox(c) : null, sim = has("similar") ? similarBox(c) : null, fun = has("fact") && run.tab !== "culture" ? funBox(c, x) : null;
       if (run.tab === "culture") body.appendChild(cultureGrid(c, x));
       else if (lay === "l") {
         var side = null;
